@@ -89,14 +89,14 @@ class MrhDoorControlLock(CoordinatorEntity,LockEntity):
     async def async_unlock(self, **kwargs):
         self._lock_state = False
         await self.send_control_command("D" + str(self._lock_pin) + ":1")
-        await self.coordinator.async_request_refresh()
+        await self.coordinator.async_refresh()
 
     async def async_lock(self, **kwargs):
         self._lock_state = True
         await self.send_control_command("D" + str(self._lock_pin) + ":0")
-        await self.coordinator.async_request_refresh()
+        await self.coordinator.async_refresh()
 
              
     async def async_open(self, **kwargs):
         await self.send_control_command("T" + str(self._lock_pin) + ":500")
-        await self.coordinator.async_request_refresh()
+        await self.coordinator.async_refresh()

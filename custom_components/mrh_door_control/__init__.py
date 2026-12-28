@@ -4,13 +4,19 @@ from homeassistant.helpers.typing import ConfigType
 from homeassistant.components.climate import DOMAIN as LOCK_DOMAIN
 
 from .coordinator import DoorCoordinator
+from .notify_listener import NotifyListener
 
 DOMAIN = "mrh_door_control"
 PLATFORMS = ["lock","binary_sensor"]
 # hass.data[DOMAIN][COORDINATORS] maps device URL -> (coordinator, set of entry ids using it)
 COORDINATORS = "coordinators"
+LISTENER = "listener"
 
 async def async_setup(hass: HomeAssistant, config: dict):
+    # Runs once, before any entry is set up. Stays open until HA stops.
+    listener = NotifyListener()
+    await listener.async_start(hass)
+    hass.data.setdefault(DOMAIN, {})[LISTENER] = listener
     return True
 
 
@@ -25,7 +31,7 @@ async def async_setup_entry(hass: HomeAssistant, config: ConfigEntry):
     key = _device_key(config.data["url"])
     # Entries for different doors on the same device share one coordinator, so the device gets one poll
     if key not in coordinators:
-        coordinators[key] = (DoorCoordinator(hass, config.data["url"]), set())
+        coordinators[key] = (DoorCoordinator(hass, config.data["url"], domain_data[LISTENER]), set())
     coordinator, entry_ids = coordinators[key]
     entry_ids.add(config.entry_id)
     domain_data[config.entry_id] = coordinator
